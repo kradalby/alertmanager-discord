@@ -376,6 +376,7 @@ func initTracer(logger log.Logger) func() {
 	)
 	if err != nil {
 		_ = level.Error(logger).Log("err", err)
+
 		os.Exit(1)
 	}
 
@@ -411,6 +412,7 @@ func main() {
 	webhookEnv := os.Getenv("DISCORD_WEBHOOK")
 	if webhookEnv == "" {
 		_ = level.Error(logger).Log("msg", "environment variable DISCORD_WEBHOOK not found")
+
 		os.Exit(1)
 	}
 
@@ -451,6 +453,7 @@ func alertmanagerHandler(_ http.ResponseWriter, r *http.Request) {
 			"traceID", span.SpanContext().TraceID,
 			"msg", fmt.Sprintf("failed to read Alertmanager request %s", err),
 		)
+
 		span.RecordError(err)
 	}
 
@@ -462,6 +465,7 @@ func alertmanagerHandler(_ http.ResponseWriter, r *http.Request) {
 			"traceID", span.SpanContext().TraceID,
 			"msg", fmt.Sprintf("failed to unmarshal alert %s", err),
 		)
+
 		span.RecordError(err)
 	}
 
@@ -486,6 +490,7 @@ func alertmanagerHandler(_ http.ResponseWriter, r *http.Request) {
 				"discord_status", status,
 				"msg", fmt.Sprintf("failed to send request: %s", err),
 			)
+
 			span.RecordError(err)
 		}
 
@@ -552,6 +557,7 @@ func sendPayloadToDiscordWithRetry(
 
 		return 500, fmt.Errorf("failed to post message to discord %w", err)
 	}
+
 	defer func() { _ = resp.Body.Close() }()
 
 	_ = level.Info(logger).Log(
@@ -609,6 +615,7 @@ func sendPayloadToDiscordWithRetry(
 				"traceID", span.SpanContext().TraceID,
 				"msg", fmt.Sprintf("failed to unmarshal ratelimit response %s", err),
 			)
+
 			span.RecordError(err)
 		}
 
